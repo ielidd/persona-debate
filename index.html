@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Persona Debate</title>
+
+    <!-- Config scripts -->
+    <script src="config.js"></script>
+    <script src="config-keys.js"></script>
+
+    <style>
+      :root {
+        --color-bg: #0f172a;
+        --color-surface: #020617;
+        --color-surface-alt: #020617;
+        --color-accent: #6366f1;
+        --color-accent-soft: rgba(99, 102, 241, 0.15);
+        --color-border-subtle: rgba(148, 163, 184, 0.25);
+        --color-text: #e5e7eb;
+        --color-text-muted: #9ca3af;
+        --color-text-soft: #6b7280;
+        --color-status-ready: #9ca3af;
+        --color-status-loading: #60a5fa;
+        --color-status-error: #f97066;
+        --color-status-success: #4ade80;
+        --radius-lg: 18px;
+        --radius-md: 14px;
+        --radius-pill: 999px;
+        --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.65);
+        --shadow-subtle: 0 14px 30px rgba(15, 23, 42, 0.4);
+        --transition-fast: 160ms ease-out;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #1d2436 0, #020617 52%);
+        color: var(--color-text);
+        display: flex;
+        justify-content: center;
+        padding: 32px 20px;
+      }
+
+      .app-shell {
+        width: 100%;
+        max-width: 1240px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 18px;
+        align-items: flex-start;
+      }
+
+      header {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 18px 22px;
+        border-radius: 22px;
+        background: radial-gradient(circle at top left, #111827 0, #020617 52%);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.8);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 16px;
+        background: conic-gradient(
+          from 165deg,
+          #6366f1,
+          #22c55e,
+          #f97316,
+          #6366f1
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.7);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: inherit;
+        background: radial-gradient(circle at top, #020617 0, #020617 50%);
+        opacity: 0.86;
+      }
+
+      .brand-mark-inner {
+        position: relative;
+        width: 18px;
+        height: 18px;
+        border-radius: 10px;
+        border: 2px solid rgba(148, 163, 184, 0.6);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1px;
+        padding: 2px;
+      }
+
+      .brand-mark-dot {
+        border-radius: 999px;
+        background: linear-gradient(145deg, #4b5563, #9ca3af);
+      }
+
+      .title-block h1 {
+        margin: 0;
+        font-size: 1.45rem;
+        letter-spacing: 0.02em;
+      }
+
+      .title-block p {
+        margin: 2px 0 0;
+        font-size: 0.92rem;
+        color: var(--color-text-muted);
+      }
+
+      .header-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.8rem;
+        color: var(--color-text-soft);
+      }
+
+      .pill {
+        border-radius: var(--radius-pill);
+        padding: 4px 10px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background: rgba(15, 23, 42, 0.9);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .pill-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+      }
+
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .panel {
+        background: radial-gradient(circle at top left, #020617 0, #020617 50%);
+        border-radius: 22px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: var(--shadow-soft);
+        padding: 18px 18px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-height: 0;
+      }
+
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .panel-title {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--color-text-soft);
+      }
+
+      .panel-subtitle {
+        font-size: 0.85rem;
+        color: var(--color-text-muted);
+      }
+
+      .panel-tag {
+        font-size: 0.75rem;
+        border-radius: 999px;
+        padding: 4px 10px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: var(--color-text-soft);
+      }
+
+      /* Input section */
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 0.8rem;
+        color: var(--color-text-soft);
+      }
+
+      textarea,
+      input[type="text"] {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid var(--color-border-subtle);
+        background: rgba(15, 23, 42, 0.96);
+        color: var(--color-text);
+        padding: 10px 12px;
+        font: inherit;
+        resize: vertical;
+        min-height: 60px;
+        outline: none;
+        transition: border-color var(--transition-fast),
+          box-shadow var(--transition-fast), background-color var(--transition-fast),
+          transform 140ms ease-out;
+      }
+
+      textarea {
+        min-height: 100px;
+      }
+
+      textarea::placeholder {
+        color: rgba(148, 163, 184, 0.7);
+      }
+
+      textarea:focus,
+      input[type="text"]:focus {
+        border-color: rgba(129, 140, 248, 0.9);
+        background-color: rgba(15, 23, 42, 0.98);
+        box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.6),
+          0 14px 32px rgba(15, 23, 42, 0.9);
+        transform: translateY(-1px);
+      }
+
+      .personas-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .persona-card {
+        border-radius: 17px;
+        padding: 10px 12px;
+        background: radial-gradient(circle at top left, #020617 0, #020617 50%);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: var(--shadow-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        position: relative;
+        overflow: hidden;
+        transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+          border-color var(--transition-fast), background var(--transition-fast);
+      }
+
+      .persona-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border-left: 4px solid transparent;
+        pointer-events: none;
+      }
+
+      .persona-card[data-color="1"]::before {
+        border-left-color: #6366f1;
+      }
+
+      .persona-card[data-color="2"]::before {
+        border-left-color: #f97316;
+      }
+
+      .persona-card[data-color="3"]::before {
+        border-left-color: #22c55e;
+      }
+
+      .persona-card[data-color="4"]::before {
+        border-left-color: #ec4899;
+      }
+
+      .persona-card[data-color="5"]::before {
+        border-left-color: #facc15;
+      }
+
+      .persona-header-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .persona-name-input {
+        font-weight: 500;
+        font-size: 0.9rem;
+        padding: 5px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.55);
+        background: rgba(15, 23, 42, 0.98);
+        min-height: auto;
+      }
+
+      .persona-chip {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px dashed rgba(148, 163, 184, 0.5);
+        color: var(--color-text-soft);
+        white-space: nowrap;
+      }
+
+      .persona-perspective {
+        min-height: 54px;
+        font-size: 0.86rem;
+      }
+
+      .controls-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .cta-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      button#generateBtn {
+        border: none;
+        border-radius: 999px;
+        padding: 9px 18px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        color: white;
+        font-size: 0.9rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        box-shadow: 0 18px 35px rgba(79, 70, 229, 0.65);
+        transform: translateY(0);
+        transition: transform 140ms ease-out, box-shadow 140ms ease-out,
+          filter 140ms ease-out, opacity var(--transition-fast);
+      }
+
+      button#generateBtn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 22px 42px rgba(79, 70, 229, 0.8);
+        filter: brightness(1.05);
+      }
+
+      button#generateBtn:active {
+        transform: translateY(0);
+        box-shadow: 0 12px 24px rgba(79, 70, 229, 0.6);
+        filter: brightness(0.98);
+      }
+
+      button#generateBtn span.icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+      }
+
+      button#generateBtn .btn-spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        border: 2px solid rgba(191, 219, 254, 0.36);
+        border-top-color: #e5e7eb;
+        animation: spin 700ms linear infinite;
+        display: none;
+      }
+
+      button#generateBtn.is-loading .btn-spinner {
+        display: inline-flex;
+      }
+
+      button#generateBtn.is-loading .icon {
+        opacity: 0;
+      }
+
+      .status-shell {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+      }
+
+      .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 999px;
+        border: 2px solid rgba(148, 163, 184, 0.4);
+        border-top-color: var(--color-status-loading);
+        animation: spin 800ms linear infinite;
+        opacity: 0;
+        transform-origin: center;
+        transition: opacity var(--transition-fast);
+      }
+
+      .retry-btn {
+        border-radius: 999px;
+        border: 1px solid rgba(248, 113, 113, 0.7);
+        background: rgba(30, 64, 175, 0.35);
+        color: #fecaca;
+        font-size: 0.78rem;
+        padding: 4px 10px;
+        cursor: pointer;
+        display: none;
+        transition: background var(--transition-fast), border-color var(--transition-fast),
+          transform var(--transition-fast), color var(--transition-fast);
+      }
+
+      .retry-btn:hover {
+        background: rgba(239, 68, 68, 0.4);
+        border-color: rgba(248, 113, 113, 0.9);
+        transform: translateY(-0.5px);
+      }
+
+      .status-details {
+        margin-top: 4px;
+        font-size: 0.74rem;
+        color: var(--color-text-soft);
+        max-width: 260px;
+      }
+
+      .status-details summary {
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .status-details summary::marker {
+        display: none;
+      }
+
+      .status-details pre {
+        margin-top: 4px;
+        max-height: 160px;
+        overflow: auto;
+        padding: 4px 6px;
+        border-radius: 8px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        font-size: 0.7rem;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      #status {
+        margin: 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 0.8rem;
+        min-height: auto;
+        resize: none;
+        width: auto;
+        max-width: 220px;
+        background: rgba(15, 23, 42, 0.98);
+        color: var(--color-status-ready);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+          color var(--transition-fast), background-color var(--transition-fast);
+      }
+
+      #status.is-loading {
+        animation: statusPulse 1400ms ease-out infinite;
+        border-color: rgba(96, 165, 250, 0.8);
+      }
+
+      /* Output section */
+      .output-columns {
+        display: grid;
+        grid-template-rows: minmax(0, 1.8fr) minmax(0, 1.1fr);
+        gap: 12px;
+        min-height: 0;
+      }
+
+      .output-card {
+        border-radius: 18px;
+        padding: 12px 14px;
+        background: radial-gradient(circle at top left, #020617 0, #020617 52%);
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        box-shadow: var(--shadow-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 0;
+      }
+
+      .output-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .output-title {
+        font-size: 0.88rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--color-text-soft);
+      }
+
+      .output-body {
+        flex: 1;
+        overflow: auto;
+        padding-top: 4px;
+      }
+
+      #conversation {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .bubble-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        opacity: 0;
+        transform: translateY(4px);
+        animation: bubbleIn 220ms ease-out forwards;
+      }
+
+      .bubble-row:nth-child(1) {
+        animation-delay: 40ms;
+      }
+      .bubble-row:nth-child(2) {
+        animation-delay: 80ms;
+      }
+      .bubble-row:nth-child(3) {
+        animation-delay: 120ms;
+      }
+      .bubble-row:nth-child(4) {
+        animation-delay: 160ms;
+      }
+      .bubble-row:nth-child(5) {
+        animation-delay: 200ms;
+      }
+
+      .bubble-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        color: #020617;
+        font-weight: 600;
+        flex-shrink: 0;
+        background: #6366f1;
+      }
+
+      .bubble {
+        border-radius: 16px;
+        padding: 8px 10px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.85);
+        flex: 1;
+      }
+
+      .bubble-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 2px;
+      }
+
+      .bubble-name {
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .bubble-meta {
+        font-size: 0.72rem;
+        color: var(--color-text-soft);
+      }
+
+      .bubble-body {
+        font-size: 0.86rem;
+        color: var(--color-text-muted);
+      }
+
+      /* Persona accent helpers for bubbles */
+      .persona-1 .bubble,
+      .persona-1 .bubble-avatar {
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.18),
+          rgba(15, 23, 42, 0.96)
+        );
+        border-color: rgba(129, 140, 248, 0.9);
+      }
+
+      .persona-2 .bubble,
+      .persona-2 .bubble-avatar {
+        background: linear-gradient(
+          135deg,
+          rgba(249, 115, 22, 0.2),
+          rgba(15, 23, 42, 0.96)
+        );
+        border-color: rgba(248, 153, 50, 0.9);
+      }
+
+      .persona-3 .bubble,
+      .persona-3 .bubble-avatar {
+        background: linear-gradient(
+          135deg,
+          rgba(34, 197, 94, 0.24),
+          rgba(15, 23, 42, 0.96)
+        );
+        border-color: rgba(74, 222, 128, 0.9);
+      }
+
+      .persona-4 .bubble,
+      .persona-4 .bubble-avatar {
+        background: linear-gradient(
+          135deg,
+          rgba(236, 72, 153, 0.26),
+          rgba(15, 23, 42, 0.96)
+        );
+        border-color: rgba(244, 114, 182, 0.9);
+      }
+
+      .persona-5 .bubble,
+      .persona-5 .bubble-avatar {
+        background: linear-gradient(
+          135deg,
+          rgba(250, 204, 21, 0.28),
+          rgba(15, 23, 42, 0.96)
+        );
+        border-color: rgba(250, 204, 21, 0.9);
+      }
+
+      #summary {
+        font-size: 0.88rem;
+        color: var(--color-text-muted);
+      }
+
+      /* History sidebar */
+      aside#history {
+        background: radial-gradient(circle at top, #020617 0, #020617 52%);
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.38);
+        box-shadow: var(--shadow-soft);
+        padding: 12px 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        transition: box-shadow var(--transition-fast), border-color var(--transition-fast),
+          transform var(--transition-fast), background var(--transition-fast), max-height 180ms ease;
+      }
+
+      .history-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .history-title {
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--color-text-soft);
+      }
+
+      .history-toggle {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.96);
+        color: var(--color-text-soft);
+        font-size: 0.76rem;
+        padding: 3px 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: background var(--transition-fast), border-color var(--transition-fast),
+          color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .history-body {
+        flex: 1;
+        overflow: auto;
+        padding-top: 4px;
+        max-height: 420px;
+        transition: max-height 180ms ease, opacity 160ms ease;
+      }
+
+      .history-empty {
+        font-size: 0.8rem;
+        color: var(--color-text-muted);
+        padding: 6px 6px 4px;
+      }
+
+      .history-item {
+        border-radius: 14px;
+        padding: 6px 8px;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        margin-bottom: 6px;
+        cursor: pointer;
+        transition: background 120ms ease-out, transform 120ms ease-out,
+          border-color 120ms ease-out;
+      }
+
+      .history-item:hover {
+        background: rgba(15, 23, 42, 1);
+        transform: translateY(-1px);
+        border-color: rgba(129, 140, 248, 0.8);
+      }
+
+      .history-item-title {
+        font-size: 0.82rem;
+        margin-bottom: 2px;
+      }
+
+      .history-item-meta {
+        font-size: 0.72rem;
+        color: var(--color-text-soft);
+      }
+
+      .history-item.is-new {
+        border-color: rgba(129, 140, 248, 0.9);
+        box-shadow: 0 12px 28px rgba(79, 70, 229, 0.55);
+      }
+
+      .history-item-badge {
+        margin-left: 6px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: rgba(22, 163, 74, 0.18);
+        color: #bbf7d0;
+        border: 1px solid rgba(74, 222, 128, 0.6);
+      }
+
+      aside#history.is-collapsed .history-body {
+        max-height: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      aside#history.is-collapsed {
+        transform: translateY(2px);
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes statusPulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.3);
+        }
+        70% {
+          box-shadow: 0 0 0 8px rgba(96, 165, 250, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(96, 165, 250, 0);
+        }
+      }
+
+      @keyframes bubbleIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Responsive layout */
+      @media (max-width: 900px) {
+        body {
+          padding: 18px 14px;
+        }
+
+        .app-shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        aside#history {
+          order: 3;
+        }
+
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .header-meta {
+          align-self: stretch;
+          justify-content: space-between;
+        }
+
+        .personas-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 600px) {
+        .controls-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .status-shell {
+          justify-content: flex-start;
+        }
+
+        #status {
+          max-width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <div class="brand-mark-inner">
+              <div class="brand-mark-dot"></div>
+              <div class="brand-mark-dot"></div>
+              <div class="brand-mark-dot"></div>
+              <div class="brand-mark-dot"></div>
+            </div>
+          </div>
+          <div class="title-block">
+            <h1>Persona Debate</h1>
+            <p>Stress-test your product ideas</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <div class="pill">
+            <span class="pill-dot"></span>
+            <span>Connected to OpenAI via <strong>CONFIG</strong></span>
+          </div>
+          <span>Runs stay local unless you share</span>
+        </div>
+      </header>
+
+      <main>
+        <!-- Input Panel -->
+        <section class="panel" aria-label="Input">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Input</div>
+              <div class="panel-subtitle">Describe the idea & personas to simulate</div>
+            </div>
+            <div class="panel-tag">Step 1 · Configure</div>
+          </div>
+
+          <div class="stack">
+            <div>
+              <label for="idea">Product idea</label>
+              <textarea
+                id="idea"
+                placeholder="Describe your product idea..."
+              ></textarea>
+              <div class="idea-meta">
+                <span id="ideaCount">0</span>
+                <span class="idea-meta-label">characters</span>
+              </div>
+            </div>
+
+            <div>
+              <label>Personas</label>
+              <div class="personas-grid" id="personas">
+                <div class="persona-card" data-color="1">
+                  <div class="persona-header-line">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Skeptical Engineer"
+                    />
+                    <span class="persona-chip">Technical critic</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="Perspective (e.g., worries about scalability, edge cases, architecture...)"
+                  ></textarea>
+                </div>
+
+                <div class="persona-card" data-color="2">
+                  <div class="persona-header-line">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Budget-Conscious Buyer"
+                    />
+                    <span class="persona-chip">Cost & ROI</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="Perspective (e.g., pricing concerns, switching costs, procurement hurdles...)"
+                  ></textarea>
+                </div>
+
+                <div class="persona-card" data-color="3">
+                  <div class="persona-header-line">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Power User"
+                    />
+                    <span class="persona-chip">Edge-case pro</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="Perspective (e.g., advanced workflows, customisation needs, power features...)"
+                  ></textarea>
+                </div>
+
+                <div class="persona-card" data-color="4">
+                  <div class="persona-header-line">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="First-Time User"
+                    />
+                    <span class="persona-chip">Onboarding</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="Perspective (e.g., confusion risks, learning curve, trust barriers...)"
+                  ></textarea>
+                </div>
+
+                <div class="persona-card" data-color="5">
+                  <div class="persona-header-line">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Executive Sponsor"
+                    />
+                    <span class="persona-chip">Strategic fit</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="Perspective (e.g., strategic alignment, risk, portfolio impact...)"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <div class="cta-group">
+                <button id="generateBtn" type="button">
+                  <span class="icon" id="generateIcon">▶</span>
+                  <span class="btn-spinner" id="generateSpinner" aria-hidden="true"></span>
+                  <span id="generateLabel">Generate Debate</span>
+                </button>
+              </div>
+              <div class="status-shell">
+                <div class="status-indicator">
+                  <span class="status-spinner" id="statusSpinner" aria-hidden="true"></span>
+                  <textarea id="status" readonly>Ready</textarea>
+                  <button type="button" class="retry-btn" id="retryBtn">Retry</button>
+                </div>
+                <details class="status-details" id="statusDetails" hidden>
+                  <summary>Show details</summary>
+                  <pre id="statusDetailsContent"></pre>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Output Panel -->
+        <section class="panel" aria-label="Output">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Debate</div>
+              <div class="panel-subtitle">
+                See how personas critique and refine your idea
+              </div>
+            </div>
+            <div class="panel-tag">Step 2 · Reflect</div>
+          </div>
+
+          <div class="output-columns">
+            <div class="output-card">
+              <div class="output-header">
+                <div class="output-title">Conversation</div>
+              </div>
+              <div class="output-body" id="conversation"></div>
+            </div>
+
+            <div class="output-card">
+              <div class="output-header">
+                <div class="output-title">Summary</div>
+              </div>
+              <div class="output-body" id="summary"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- History Sidebar -->
+      <aside id="history" aria-label="Saved debates">
+        <div class="history-header">
+          <div class="history-title">History</div>
+          <button type="button" class="history-toggle" id="historyToggle">
+            <span>Collapse</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="history-toggle" id="historyClear">
+            <span>Clear</span>
+          </button>
+          <button type="button" class="history-toggle" id="historyReset">
+            <span>Reset App</span>
+          </button>
+        </div>
+        <div class="history-body" id="historyBody">
+          <div class="history-empty">Saved debates will appear here.</div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      function updateStatus(message, type) {
+        const statusEl = document.getElementById("status");
+        if (!statusEl) return;
+
+        statusEl.value = message;
+
+        let color = "var(--color-status-ready)";
+        if (type === "loading") color = "var(--color-status-loading)";
+        else if (type === "error") color = "var(--color-status-error)";
+        else if (type === "success") color = "var(--color-status-success)";
+
+        statusEl.style.color = color;
+
+        const retryBtn = document.getElementById("retryBtn");
+        const statusDetails = document.getElementById("statusDetails");
+        const statusDetailsContent = document.getElementById("statusDetailsContent");
+
+        if (type !== "error") {
+          if (retryBtn) retryBtn.style.display = "none";
+          if (statusDetails) {
+            statusDetails.hidden = true;
+            statusDetails.open = false;
+          }
+          if (statusDetailsContent) statusDetailsContent.textContent = "";
+        }
+      }
+
+      function showError(message, details) {
+        updateStatus(message, "error");
+
+        const retryBtn = document.getElementById("retryBtn");
+        const statusDetails = document.getElementById("statusDetails");
+        const statusDetailsContent = document.getElementById("statusDetailsContent");
+
+        if (retryBtn) {
+          retryBtn.style.display = "inline-flex";
+        }
+
+        if (details && statusDetails && statusDetailsContent) {
+          statusDetails.hidden = false;
+          const safeDetails =
+            typeof details === "string"
+              ? details
+              : JSON.stringify(details, null, 2).slice(0, 4000);
+          statusDetailsContent.textContent = safeDetails;
+        }
+
+        console.error("[PersonaDebate] Error", {
+          at: new Date().toISOString(),
+          message,
+          details,
+        });
+      }
+
+      function setLoading(isLoading) {
+        const generateBtn = document.getElementById("generateBtn");
+        const statusEl = document.getElementById("status");
+        const statusSpinner = document.getElementById("statusSpinner");
+        const ideaEl = document.getElementById("idea");
+        const personaInputs = document.querySelectorAll(
+          ".persona-name-input, .persona-perspective"
+        );
+        const labelEl = document.getElementById("generateLabel");
+        const iconEl = document.getElementById("generateIcon");
+        const btnSpinner = document.getElementById("generateSpinner");
+        const retryBtn = document.getElementById("retryBtn");
+        const statusDetails = document.getElementById("statusDetails");
+        const statusDetailsContent = document.getElementById("statusDetailsContent");
+
+        const loading = !!isLoading;
+
+        if (generateBtn) {
+          generateBtn.disabled = loading;
+          generateBtn.classList.toggle("is-loading", loading);
+        }
+        if (labelEl) {
+          labelEl.textContent = loading ? "Generating..." : "Generate Debate";
+        }
+        if (iconEl) {
+          iconEl.style.opacity = loading ? "0" : "1";
+        }
+        if (btnSpinner) {
+          btnSpinner.style.display = loading ? "inline-flex" : "none";
+        }
+        if (statusSpinner) {
+          statusSpinner.style.opacity = loading ? "1" : "0";
+        }
+        if (statusEl) {
+          statusEl.classList.toggle("is-loading", loading);
+        }
+
+        if (loading) {
+          if (retryBtn) retryBtn.style.display = "none";
+          if (statusDetails) {
+            statusDetails.hidden = true;
+            statusDetails.open = false;
+          }
+          if (statusDetailsContent) statusDetailsContent.textContent = "";
+        }
+
+        const disableInputs = (disabled) => {
+          if (ideaEl) ideaEl.disabled = disabled;
+          personaInputs.forEach((el) => {
+            if (el && "disabled" in el) {
+              el.disabled = disabled;
+            }
+          });
+        };
+        disableInputs(loading);
+      }
+
+      function autoResizeTextarea(el) {
+        if (!el) return;
+        const maxHeight = 260;
+        el.style.height = "auto";
+        const newHeight = Math.min(el.scrollHeight, maxHeight);
+        el.style.height = newHeight + "px";
+        el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+      }
+
+      function updateIdeaCharacterCount() {
+        const ideaEl = document.getElementById("idea");
+        const counterEl = document.getElementById("ideaCount");
+        if (!ideaEl || !counterEl) return;
+        counterEl.textContent = String(ideaEl.value.length);
+      }
+
+      async function generateDebate() {
+        const ideaEl = document.getElementById("idea");
+        const personaCards = document.querySelectorAll(".persona-card");
+
+        if (!ideaEl || !personaCards) {
+          console.error("[PersonaDebate] Missing core DOM elements.", {
+            ideaEl,
+            personaCardsCount: personaCards ? personaCards.length : 0,
+          });
+          updateStatus("Internal error - missing elements", "error");
+          return;
+        }
+        // Sanitize and limit product idea
+        let rawIdea = ideaEl.value || "";
+        if (rawIdea.length > 5000) {
+          const truncated = rawIdea.slice(0, 5000);
+          ideaEl.value = truncated;
+          rawIdea = truncated;
+          console.warn(
+            "[PersonaDebate] Product idea exceeded 5000 characters and was truncated.",
+            { originalLength: ideaEl.value.length, truncatedLength: rawIdea.length }
+          );
+          updateStatus(
+            "Product idea was longer than 5000 characters and has been truncated.",
+            "error"
+          );
+        }
+
+        const idea = rawIdea.trim();
+        if (!idea) {
+          console.warn("[PersonaDebate] Validation failed: empty idea.");
+          updateStatus("Please describe your product idea first.", "error");
+          return;
+        }
+
+        const personas = [];
+        let hasEmptyName = false;
+
+        personaCards.forEach((card, index) => {
+          const nameInput = card.querySelector(".persona-name-input");
+          const perspectiveInput = card.querySelector(".persona-perspective");
+
+          const name =
+            nameInput && "value" in nameInput ? nameInput.value.trim() : "";
+          const perspective =
+            perspectiveInput && "value" in perspectiveInput
+              ? perspectiveInput.value.trim()
+              : "";
+
+          if (!name) {
+            hasEmptyName = true;
+          }
+
+          personas.push({
+            name,
+            perspective,
+            index,
+          });
+        });
+
+        if (hasEmptyName) {
+          console.warn("[PersonaDebate] Validation failed: one or more persona names empty.", {
+            personas,
+          });
+          updateStatus("Fill in all persona names before generating.", "error");
+          return;
+        }
+
+        // Set loading state
+        setLoading(true);
+        updateStatus("Generating debate...", "loading");
+
+        const personaDescriptions = personas
+          .map((p, idx) => {
+            const perspectiveText = p.perspective
+              ? p.perspective
+              : "Perspective not specified; infer a realistic angle for this persona.";
+            return `${idx + 1}. ${p.name} — ${perspectiveText}`;
+          })
+          .join("\n");
+
+        const debatePrompt = [
+          "You are orchestrating a structured debate between five personas about a product idea.",
+          "",
+          "Product idea:",
+          idea,
+          "",
+          "Personas (with their perspectives):",
+          personaDescriptions,
+          "",
+          "Task:",
+          "- Generate a realistic 8–10 message debate among these five personas about the product idea.",
+          "- Each message should be authored by exactly one persona from the list above.",
+          "- Each persona should argue consistently from their defined perspective.",
+          "- Include genuine disagreements, pushback, and distinct viewpoints.",
+          "- Let the conversation surface tradeoffs, edge cases, and real-world constraints.",
+          "- End with a synthesis of key tensions, strongest objections, and potential insights.",
+          "",
+          "Response format (STRICT):",
+          "Return ONLY valid JSON (no markdown, no prose around it) with this exact structure:",
+          '{',
+          '  "messages": [',
+          '    { "persona": "string", "message": "string" }',
+          "  ],",
+          '  "summary": {',
+          '    "tensions": ["string", "..."],',
+          '    "objections": ["string", "..."],',
+          '    "insights": ["string", "..."]',
+          "  }",
+          "}",
+          "",
+          "Ensure the JSON is syntactically valid and parseable by JSON.parse with no trailing text.",
+        ].join("\n");
+
+        const payload = {
+          model: CONFIG?.OPENAI_MODEL,
+          input: debatePrompt,
+        };
+
+        console.log("[PersonaDebate] Prepared request payload:", {
+          endpoint: CONFIG?.OPENAI_ENDPOINT,
+          model: payload.model,
+          idea,
+          personas,
+        });
+
+        try {
+          const response = await fetch(CONFIG?.OPENAI_ENDPOINT || "", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${CONFIG_KEYS?.OPENAI_API_KEY}`,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          console.log("[PersonaDebate] OpenAI HTTP response received:", {
+            ok: response.ok,
+            status: response.status,
+            statusText: response.statusText,
+          });
+
+          const responseText = await response.text();
+
+          let raw;
+          try {
+            raw = responseText ? JSON.parse(responseText) : {};
+          } catch (parseErr) {
+            showError("Unexpected response format", {
+              status: response.status,
+              body: responseText,
+              parseError: String(parseErr),
+            });
+            return;
+          }
+
+          console.log("[PersonaDebate] Raw OpenAI JSON payload:", raw);
+
+          if (!response.ok) {
+            const errorMessage =
+              (raw && (raw.error?.message || raw.message)) ||
+              `OpenAI error (status ${response.status})`;
+            console.error("[PersonaDebate] OpenAI returned an error:", {
+              status: response.status,
+              body: raw,
+            });
+
+            let userMessage = errorMessage;
+            if (response.status === 401) {
+              userMessage = "Invalid API key - check your config-keys.js file.";
+            } else if (response.status === 429) {
+              userMessage = "Rate limited - wait a minute and try again.";
+            } else if (response.status >= 500) {
+              userMessage = "OpenAI service error - try again in a few minutes.";
+            }
+
+            showError(userMessage, {
+              status: response.status,
+              body: raw,
+            });
+            return;
+          }
+
+          // Responses API: extract the text content and parse into our expected structure.
+          let textContent;
+          try {
+            const output = raw.output || raw.choices || raw;
+            if (Array.isArray(output)) {
+              // Fallback for older style arrays
+              textContent = output[0]?.content?.[0]?.text ?? output[0]?.text;
+            } else if (output && output[0]?.content) {
+              textContent = output[0].content[0]?.text;
+            } else if (raw.output && raw.output[0]?.content) {
+              textContent = raw.output[0].content[0]?.text;
+            } else if (typeof raw === "string") {
+              textContent = raw;
+            }
+          } catch (extractErr) {
+            console.error(
+              "[PersonaDebate] Error while extracting text content from OpenAI response.",
+              extractErr
+            );
+          }
+
+          if (!textContent || typeof textContent !== "string") {
+            console.error(
+              "[PersonaDebate] No text content found in OpenAI response.",
+              raw
+            );
+            showError("Unexpected response format", {
+              reason: "No text content found",
+              raw,
+            });
+            return;
+          }
+
+          console.log("[PersonaDebate] Text content to parse as JSON:", {
+            textPreview: textContent.slice(0, 400),
+          });
+
+          let data;
+          try {
+            data = JSON.parse(textContent);
+          } catch (jsonErr) {
+            console.error(
+              "[PersonaDebate] Failed to JSON.parse OpenAI content.",
+              jsonErr,
+              { textContent }
+            );
+            showError("Unexpected response format", {
+              reason: "Model returned invalid JSON in text content",
+              error: String(jsonErr),
+              textPreview: textContent.slice(0, 1000),
+            });
+            return;
+          }
+
+          console.log("[PersonaDebate] Parsed debate data:", data);
+
+          const hasMessages = Array.isArray(data?.messages);
+          const hasSummary = data && typeof data.summary === "object";
+
+          let normalized = {
+            messages: hasMessages ? data.messages : [],
+            summary: hasSummary
+              ? data.summary
+              : { tensions: [], objections: [], insights: [] },
+          };
+
+          if (!hasMessages || !hasSummary) {
+            console.warn(
+              "[PersonaDebate] Response did not fully match expected structure. Rendering partial data.",
+              { data }
+            );
+            showError(
+              "Debate generated with partial data - response had unexpected shape.",
+              data
+            );
+          } else {
+            updateStatus("Debate generated!", "success");
+          }
+
+          displayDebate(normalized);
+          saveDebate(idea, personas, normalized);
+        } catch (err) {
+          console.error("[PersonaDebate] Network or unexpected error during fetch.", {
+            error: err,
+            endpoint: CONFIG?.OPENAI_ENDPOINT,
+            model: CONFIG?.OPENAI_MODEL,
+          });
+          showError("Network error - check your internet connection.", {
+            error: String(err),
+          });
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      function saveDebate(productIdea, personas, debateData) {
+        const debate = {
+          id: Date.now(),
+          timestamp: new Date().toISOString(),
+          productIdea,
+          personas,
+          debateData,
+        };
+
+        try {
+          const raw = window.localStorage.getItem("personaDebates");
+          let debates = [];
+
+          if (raw) {
+            try {
+              debates = JSON.parse(raw);
+              if (!Array.isArray(debates)) {
+                console.warn(
+                  "[PersonaDebate] Stored personaDebates is not an array. Resetting.",
+                  { raw }
+                );
+                debates = [];
+              }
+            } catch (parseErr) {
+              console.error(
+                "[PersonaDebate] Failed to parse existing personaDebates from localStorage. Resetting.",
+                parseErr,
+                { raw }
+              );
+              debates = [];
+            }
+          }
+
+          debates.unshift(debate);
+
+          const maxRuns =
+            typeof CONFIG?.MAX_SAVED_RUNS === "number"
+              ? CONFIG.MAX_SAVED_RUNS
+              : 20;
+          if (debates.length > maxRuns) {
+            debates = debates.slice(0, maxRuns);
+          }
+
+          window.localStorage.setItem("personaDebates", JSON.stringify(debates));
+          console.log("[PersonaDebate] Debate saved to localStorage.", {
+            savedCount: debates.length,
+            maxRuns,
+          });
+        } catch (storageErr) {
+          console.error(
+            "[PersonaDebate] Error while saving debate to localStorage.",
+            storageErr,
+            { productIdea, personas, debateData }
+          );
+          showError(
+            "Could not save debate history - current view is still available.",
+            { error: String(storageErr) }
+          );
+        }
+
+        refreshHistory();
+      }
+
+      function loadDebates() {
+        try {
+          const raw = window.localStorage.getItem("personaDebates");
+          if (!raw) return [];
+
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) {
+            console.warn(
+              "[PersonaDebate] personaDebates in localStorage is not an array. Ignoring.",
+              { parsed }
+            );
+            try {
+              window.localStorage.removeItem("personaDebates");
+            } catch (_) {}
+            return [];
+          }
+          return parsed;
+        } catch (err) {
+          console.error(
+            "[PersonaDebate] Failed to load personaDebates from localStorage.",
+            err
+          );
+          try {
+            window.localStorage.removeItem("personaDebates");
+          } catch (_) {}
+          return [];
+        }
+      }
+
+      function refreshHistory() {
+        const historyBody = document.getElementById("historyBody");
+        if (!historyBody) {
+          console.error("[PersonaDebate] Missing historyBody element.");
+          return;
+        }
+
+        historyBody.innerHTML = "";
+
+        const debates = loadDebates();
+        if (!debates.length) {
+          const empty = document.createElement("div");
+          empty.className = "history-empty";
+          empty.textContent = "No saved debates yet.";
+          historyBody.appendChild(empty);
+          return;
+        }
+
+        debates.forEach((debate, index) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+
+          const title = document.createElement("div");
+          title.className = "history-item-title";
+          const idea = (debate.productIdea || "").trim();
+          title.textContent =
+            idea.length > 50 ? idea.slice(0, 50).trimEnd() + "…" : idea || "Untitled debate";
+
+          const meta = document.createElement("div");
+          meta.className = "history-item-meta";
+          const date = debate.timestamp
+            ? new Date(debate.timestamp)
+            : new Date();
+          meta.textContent = date.toLocaleString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+
+          item.appendChild(title);
+          item.appendChild(meta);
+
+          if (index === 0) {
+            item.classList.add("is-new");
+            const badge = document.createElement("span");
+            badge.className = "history-item-badge";
+            badge.textContent = "New";
+            title.appendChild(badge);
+          }
+
+          item.addEventListener("click", () => {
+            console.log("[PersonaDebate] Loading saved debate from history.", {
+              id: debate.id,
+              timestamp: debate.timestamp,
+            });
+            loadSavedDebate(debate);
+          });
+
+          historyBody.appendChild(item);
+        });
+      }
+
+      function loadSavedDebate(debate) {
+        if (!debate) return;
+
+        const ideaEl = document.getElementById("idea");
+        const personaCards = document.querySelectorAll(".persona-card");
+
+        if (!ideaEl || !personaCards) {
+          console.error(
+            "[PersonaDebate] Cannot load saved debate - missing idea or persona cards.",
+            { debate }
+          );
+          return;
+        }
+
+        ideaEl.value = debate.productIdea || "";
+
+        const personas = Array.isArray(debate.personas) ? debate.personas : [];
+        personaCards.forEach((card, index) => {
+          const persona = personas[index];
+          const nameInput = card.querySelector(".persona-name-input");
+          const perspectiveInput = card.querySelector(".persona-perspective");
+
+          if (persona) {
+            if (nameInput && "value" in nameInput) {
+              nameInput.value = persona.name || "";
+            }
+            if (perspectiveInput && "value" in perspectiveInput) {
+              perspectiveInput.value = persona.perspective || "";
+            }
+          }
+        });
+
+        if (debate.debateData) {
+          displayDebate(debate.debateData);
+        }
+
+        updateStatus("Loaded saved debate", "success");
+      }
+
+      function displayDebate(data) {
+        const conversationEl = document.getElementById("conversation");
+        const summaryEl = document.getElementById("summary");
+
+        if (!conversationEl || !summaryEl) {
+          console.error("[PersonaDebate] Missing conversation or summary containers.", {
+            conversationEl,
+            summaryEl,
+          });
+          return;
+        }
+
+        conversationEl.innerHTML = "";
+        summaryEl.innerHTML = "";
+
+        const messages = Array.isArray(data?.messages) ? data.messages : [];
+        const summary = data?.summary || {};
+
+        const personaClassPalette = [
+          "persona-1",
+          "persona-2",
+          "persona-3",
+          "persona-4",
+          "persona-5",
+        ];
+        const personaClassByName = new Map();
+
+        messages.forEach((msg) => {
+          if (!msg || typeof msg.message !== "string") return;
+
+          const personaName =
+            typeof msg.persona === "string" && msg.persona.trim()
+              ? msg.persona.trim()
+              : "Unknown Persona";
+
+          if (!personaClassByName.has(personaName)) {
+            const nextIndex = personaClassByName.size % personaClassPalette.length;
+            personaClassByName.set(personaName, personaClassPalette[nextIndex]);
+          }
+
+          const personaClass = personaClassByName.get(personaName);
+
+          const row = document.createElement("div");
+          row.className = `bubble-row ${personaClass}`;
+
+          const avatar = document.createElement("div");
+          avatar.className = "bubble-avatar";
+          avatar.textContent = personaName
+            .split(" ")
+            .map((part) => part[0])
+            .join("")
+            .slice(0, 3)
+            .toUpperCase();
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble";
+
+          const header = document.createElement("div");
+          header.className = "bubble-header";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "bubble-name";
+          nameEl.textContent = personaName;
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "bubble-meta";
+          metaEl.textContent = "Persona perspective";
+
+          const body = document.createElement("div");
+          body.className = "bubble-body";
+          body.textContent = msg.message;
+
+          header.appendChild(nameEl);
+          header.appendChild(metaEl);
+          bubble.appendChild(header);
+          bubble.appendChild(body);
+          row.appendChild(avatar);
+          row.appendChild(bubble);
+
+          conversationEl.appendChild(row);
+        });
+
+        const createListSection = (title, items) => {
+          if (!items || !items.length) return null;
+
+          const section = document.createElement("section");
+          const heading = document.createElement("h3");
+          heading.textContent = title;
+          heading.style.fontSize = "0.9rem";
+          heading.style.margin = "6px 0 4px";
+
+          const list = document.createElement("ul");
+          list.style.paddingLeft = "1.2rem";
+          list.style.margin = "0";
+
+          items.forEach((entry) => {
+            const li = document.createElement("li");
+            li.textContent = entry;
+            li.style.fontSize = "0.86rem";
+            li.style.marginBottom = "2px";
+            list.appendChild(li);
+          });
+
+          section.appendChild(heading);
+          section.appendChild(list);
+          return section;
+        };
+
+        const tensionsSection = createListSection(
+          "Key tensions",
+          Array.isArray(summary.tensions) ? summary.tensions : []
+        );
+        const objectionsSection = createListSection(
+          "Strongest objections",
+          Array.isArray(summary.objections) ? summary.objections : []
+        );
+        const insightsSection = createListSection(
+          "Potential insights",
+          Array.isArray(summary.insights) ? summary.insights : []
+        );
+
+        [tensionsSection, objectionsSection, insightsSection].forEach((section) => {
+          if (section) summaryEl.appendChild(section);
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        const generateBtn = document.getElementById("generateBtn");
+        const historyToggle = document.getElementById("historyToggle");
+        const historyBody = document.getElementById("historyBody");
+        const historyClear = document.getElementById("historyClear");
+        const historyAside = document.getElementById("history");
+        const ideaEl = document.getElementById("idea");
+        const retryBtn = document.getElementById("retryBtn");
+        const historyReset = document.getElementById("historyReset");
+
+        updateStatus("Ready", "ready");
+        refreshHistory();
+
+        if (ideaEl) {
+          const handleIdeaInput = () => {
+            updateIdeaCharacterCount();
+            autoResizeTextarea(ideaEl);
+          };
+          ideaEl.addEventListener("input", handleIdeaInput);
+          handleIdeaInput();
+        }
+
+        if (generateBtn) {
+          generateBtn.addEventListener("click", function () {
+            console.log("[PersonaDebate] Generate button clicked.");
+            generateDebate();
+          });
+        }
+
+        if (retryBtn) {
+          retryBtn.addEventListener("click", function () {
+            console.log("[PersonaDebate] Retry button clicked.");
+            generateDebate();
+          });
+        }
+
+        if (historyToggle && historyBody && historyAside) {
+          historyToggle.addEventListener("click", function () {
+            const collapsed = historyAside.classList.toggle("is-collapsed");
+            historyToggle.querySelector("span").textContent = collapsed
+              ? "Expand"
+              : "Collapse";
+          });
+        }
+
+        if (historyClear) {
+          historyClear.addEventListener("click", function () {
+            const confirmed = window.confirm(
+              "Clear all saved persona debates from this browser?"
+            );
+            if (!confirmed) return;
+
+            try {
+              window.localStorage.removeItem("personaDebates");
+              console.log(
+                "[PersonaDebate] Cleared all personaDebates from localStorage."
+              );
+            } catch (err) {
+              console.error(
+                "[PersonaDebate] Failed to clear personaDebates from localStorage.",
+                err
+              );
+            }
+
+            refreshHistory();
+            updateStatus("History cleared", "success");
+          });
+        }
+
+        if (historyReset) {
+          historyReset.addEventListener("click", function () {
+            const confirmed = window.confirm(
+              "Reset Persona Debate? This will clear all saved debates and reload the app."
+            );
+            if (!confirmed) return;
+
+            try {
+              window.localStorage.removeItem("personaDebates");
+            } catch (err) {
+              console.error(
+                "[PersonaDebate] Failed to perform full reset of localStorage data.",
+                err
+              );
+            }
+
+            window.location.reload();
+          });
+        }
+
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            console.log("[PersonaDebate] Cmd/Ctrl+Enter detected - triggering generateDebate.");
+            generateDebate();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
